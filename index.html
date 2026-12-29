@@ -138,7 +138,7 @@
   .receipt .r-rule{border:none;border-top:2px dashed #b9b9b9;margin:18px 0;}
   .receipt .r-line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:16px;line-height:1.45;padding:4px 0;}
   .receipt .r-line>span:first-child{flex:1 1 auto;min-width:56px;overflow-wrap:break-word;}
-  .receipt .r-line>span:last-child{flex:none;text-align:right;overflow-wrap:anywhere;}
+  .receipt .r-line>span:last-child{flex:0 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere;}
   .receipt .r-line .r-ref{flex:1 1 auto;}
   .receipt .r-each{font-size:13px;color:#555;padding:0 0 2px 26px;}
   .receipt .r-total{font-size:21px;font-weight:800;padding:7px 0;}
@@ -931,10 +931,11 @@
 
   var RECEIPT_ADDRESS = "Opposite UDS Tamale Campus Entrance, Dungu, Tamale";
   var RECEIPT_PHONE = "053 077 3301";
-  function receiptDateTime(ts){
-    var d = new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Accra",weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date(ts));
-    var t = new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Accra",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(ts));
-    return d + " \u00b7 " + t;
+  function receiptDate(ts){
+    return new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Accra",weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date(ts)).replace(",", "");
+  }
+  function receiptTime(ts){
+    return new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Accra",hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(ts));
   }
   function padLine(left, right, width){
     width = width || 32;
@@ -956,7 +957,8 @@
     lines.push(
       rule,
       padLine("Receipt", sale.id),
-      "Date  " + receiptDateTime(sale.at),
+      padLine("Date", receiptDate(sale.at)),
+      padLine("Time", receiptTime(sale.at)),
       padLine("Order", sale.table || "Counter"),
       rule
     );
@@ -973,8 +975,7 @@
     lines.push(rule);
     lines.push("Good Times. Great Food.");
     lines.push("Unforgettable Moments.");
-    lines.push("Thank you \u2014 see you again at");
-    lines.push("Happy Dayz!");
+    lines.push("Thank you — see you again at Happy Dayz!");
     return lines.join("\n");
   }
   function renderReceipt(sale){
@@ -988,7 +989,8 @@
       (sale.demo ? '<p class="r-demo">DEMO RECEIPT</p>' : '')+
       '<hr class="r-rule">'+
       '<div class="r-line"><span>Receipt</span><span><b>'+esc(sale.id)+'</b></span></div>'+
-      '<div class="r-line"><span>Date</span><span>'+esc(receiptDateTime(sale.at))+'</span></div>'+
+      '<div class="r-line"><span>Date</span><span>'+esc(receiptDate(sale.at))+'</span></div>'+
+      '<div class="r-line"><span>Time</span><span>'+esc(receiptTime(sale.at))+'</span></div>'+
       '<div class="r-line"><span>Order</span><span>'+esc(sale.table || "Counter")+'</span></div>'+
       '<hr class="r-rule">';
     sale.items.forEach(function(l){
@@ -1004,7 +1006,7 @@
     html += '<hr class="r-rule">'+
       '<div class="r-footer"><p>Good Times. Great Food.</p>'+
       '<p>Unforgettable Moments.</p>'+
-      '<p>Thank you \u2014 see you again at Happy Dayz!</p></div>';
+      '<p>Thank you — see you again at Happy Dayz!</p></div>';
     $("receipt-box").innerHTML = html;
   }
   $("receipt-back").addEventListener("click", function(){ if(currentDay) openDay(currentDay); else openHistory(historyReturn); });
@@ -1193,8 +1195,7 @@
       "--------------------------------",
       "Good Times. Great Food.",
       "Unforgettable Moments.",
-      "Thank you - see you again at",
-      "Happy Dayz!"
+      "Thank you — see you again at Happy Dayz!"
     ].join("\n")))
     .then(function(){ setPrinterMsg("Test sent. Check the printer paper.", true); })
     .catch(function(){ setPrinterMsg("Test print failed. Reconnect the printer and try again.", false); });
