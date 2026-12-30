@@ -25,6 +25,11 @@
   .view.on{display:flex;}
   .spacer{flex:1;}
   .demo{text-align:center;color:var(--muted);font-size:14px;margin:16px 0 4px;}
+  .brand{display:flex;align-items:center;gap:12px;margin:2px 2px 16px;}
+  .brand-mark{width:52px;height:52px;border-radius:16px;background:var(--green);color:#fff;font-size:21px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 18px rgba(23,122,53,.25);}
+  .brand-name{font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1.05;}
+  .brand-name span{color:var(--green);}
+  .brand-sub{font-size:15px;color:var(--muted);font-weight:700;margin-top:2px;}
   .status{display:flex;align-items:center;gap:10px;margin:4px 2px 4px;flex-wrap:wrap;}
   .dot{width:14px;height:14px;border-radius:50%;background:#b6c2bb;flex:none;}
   .dot.open{background:var(--green-bright);box-shadow:0 0 0 5px var(--green-soft);}
@@ -39,6 +44,8 @@
   .big-btn:disabled{background:#a9bcb1;box-shadow:none;}
   .ghost-btn{width:100%;min-height:70px;border-radius:20px;margin-top:12px;background:var(--card);color:var(--ink);font-size:21px;font-weight:700;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px;text-align:center;}
   .back{align-self:flex-start;min-height:50px;padding:0 18px 0 12px;margin-bottom:12px;background:var(--card);border:2px solid var(--line);border-radius:999px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px;}
+  .top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .top-actions .back{margin-bottom:0;}
 
   #view-app{padding-bottom:calc(var(--tabs-h) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 8px);}
   .tabview{display:none;}
@@ -132,7 +139,8 @@
   .done-title{text-align:center;font-size:34px;font-weight:800;margin:0 0 18px;}
   .receipt{background:#fff;color:#111;border:1px solid #e3e3e3;border-radius:14px;padding:28px 22px 24px;margin:0 auto 18px;max-width:440px;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;box-shadow:0 8px 24px rgba(29,43,51,.10);}
   .receipt .r-shop{text-align:center;font-size:23px;font-weight:800;letter-spacing:.06em;line-height:1.25;}
-  .receipt .r-address{text-align:center;font-size:15px;line-height:1.55;margin:8px 0 0;}
+  .receipt .r-address{text-align:center;font-size:clamp(11px,3.6vw,15px);line-height:1.55;margin:8px 0 0;}
+  .receipt .r-address span{display:block;white-space:nowrap;}
   .receipt .r-phone{text-align:center;font-size:16px;line-height:1.55;margin:2px 0 0;}
   .receipt .r-demo{text-align:center;font-size:15px;font-weight:800;letter-spacing:.12em;margin:6px 0 0;}
   .receipt .r-rule{border:none;border-top:2px dashed #b9b9b9;margin:18px 0;}
@@ -234,6 +242,10 @@
 <div class="wrap">
 
   <section class="view" id="view-start">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">HD</div>
+      <div><div class="brand-name">Happy Dayz <span>Lounge</span></div><div class="brand-sub">Point of Sale</div></div>
+    </div>
     <div class="status"><span class="dot"></span><b>Shift not started</b></div>
     <p class="date" id="start-date"></p>
     <h1>Ready to sell?</h1>
@@ -248,6 +260,10 @@
   </section>
 
   <section class="view" id="view-app">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">HD</div>
+      <div><div class="brand-name">Happy Dayz <span>Lounge</span></div><div class="brand-sub">Point of Sale</div></div>
+    </div>
     <div class="status"><span class="dot open"></span><b>Shift open</b><span id="app-since"></span></div>
     <p class="date" id="app-date"></p>
 
@@ -274,7 +290,7 @@
             <div class="sum-lines">
               <div class="sum-line grand-line"><span>Total</span><span id="ord-total">GH₵0</span></div>
             </div>
-            <button class="big-btn charge-btn" id="btn-charge">Charge GH₵0</button>
+            <button class="big-btn charge-btn" id="btn-charge">Checkout GH₵0</button>
             <button class="clear-btn" id="btn-clear-cart">Clear order</button>
           </div>
         </aside>
@@ -335,7 +351,10 @@
   </section>
 
   <section class="view" id="view-receipt">
-    <button class="back" id="receipt-back" style="display:none">‹ Back to day</button>
+    <div class="top-actions">
+      <button class="back" id="receipt-home">‹ Back to Home</button>
+      <button class="back" id="receipt-back" style="display:none">‹ Back to day</button>
+    </div>
     <div class="check" id="receipt-check">
       <svg width="50" height="50" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
@@ -778,7 +797,7 @@
   function renderOrder(){
     var t = cartTotals();
     var box = $("cart-lines");
-    $("order-hint").textContent = t.lines.length ? "Check quantities, then tap Charge." : "Tap items to add them here.";
+    $("order-hint").textContent = t.lines.length ? "Check quantities, then tap Checkout." : "Tap items to add them here.";
     if(!t.lines.length){
       box.innerHTML = '<div class="cart-empty">Order is empty.<br>Tap an item to start.</div>';
     } else {
@@ -805,7 +824,7 @@
     }
     $("order-options").style.display = t.lines.length ? "" : "none";
     $("ord-total").textContent = money(t.total);
-    $("btn-charge").textContent = "Charge " + money(t.total);
+    $("btn-charge").textContent = "Checkout " + money(t.total);
     renderTableChips();
     renderCartBar($("view-app").classList.contains("on") ? "app" : "");
   }
@@ -929,7 +948,8 @@
     maybeAutoPrint(sale);
   });
 
-  var RECEIPT_ADDRESS = "Opposite UDS Tamale Campus Entrance, Dungu, Tamale";
+  var RECEIPT_ADDRESS_1 = "Opposite UDS Tamale Campus Entrance";
+  var RECEIPT_ADDRESS_2 = "Dungu, Tamale";
   var RECEIPT_PHONE = "053 077 3301";
   function receiptDate(ts){
     return new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Accra",weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date(ts)).replace(",", "");
@@ -949,8 +969,8 @@
     var rule = "--------------------------------";
     var lines = [
       "HAPPY DAYZ LOUNGE",
-      "Opposite UDS Tamale Campus",
-      "Entrance, Dungu, Tamale",
+      RECEIPT_ADDRESS_1,
+      RECEIPT_ADDRESS_2,
       RECEIPT_PHONE
     ];
     if(sale.demo) lines.push("DEMO RECEIPT");
@@ -984,7 +1004,7 @@
     $("receipt-check").style.display = receiptFromSales ? "none" : "";
     var html =
       '<div class="r-shop">HAPPY DAYZ LOUNGE</div>'+
-      '<p class="r-address">'+esc(RECEIPT_ADDRESS)+'</p>'+
+      '<p class="r-address"><span>'+esc(RECEIPT_ADDRESS_1)+'</span><span>'+esc(RECEIPT_ADDRESS_2)+'</span></p>'+
       '<p class="r-phone">'+esc(RECEIPT_PHONE)+'</p>'+
       (sale.demo ? '<p class="r-demo">DEMO RECEIPT</p>' : '')+
       '<hr class="r-rule">'+
@@ -1010,11 +1030,13 @@
     $("receipt-box").innerHTML = html;
   }
   $("receipt-back").addEventListener("click", function(){ if(currentDay) openDay(currentDay); else openHistory(historyReturn); });
-  $("btn-new-sale").addEventListener("click", function(){
+  function goHomeFromReceipt(){
     if(state.status==="open"){ show("app"); showTab("sell"); }
     else if(state.status==="ended"){ renderEnded(); show("ended"); }
     else show("start");
-  });
+  }
+  $("receipt-home").addEventListener("click", goHomeFromReceipt);
+  $("btn-new-sale").addEventListener("click", goHomeFromReceipt);
   $("btn-receipt-sales").addEventListener("click", function(){
     if(receiptReturn==="day" && currentDay){ openDay(currentDay); return; }
     if(state.status==="open"){ show("app"); showTab("sales"); }
@@ -1186,8 +1208,8 @@
     setPrinterMsg("Printing test…", false);
     sendToPrinter(escPosBytes([
       "HAPPY DAYZ LOUNGE",
-      "Opposite UDS Tamale Campus",
-      "Entrance, Dungu, Tamale",
+      RECEIPT_ADDRESS_1,
+      RECEIPT_ADDRESS_2,
       RECEIPT_PHONE,
       "--------------------------------",
       "Test print",
