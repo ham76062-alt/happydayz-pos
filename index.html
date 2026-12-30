@@ -85,6 +85,13 @@
   .cart-bar.on{display:flex;}
   .cart-bar .cb-total{font-size:25px;}
 
+  .back-to-top{position:fixed;right:16px;z-index:38;width:54px;height:54px;border-radius:50%;background:var(--slate-dark);color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(34,50,60,.32);bottom:calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));transition:bottom .18s ease;}
+  .back-to-top.on{display:flex;animation:back-to-top-in .18s ease;}
+  @keyframes back-to-top-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .back-to-top.above-tabs{bottom:calc(var(--tabs-h) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 14px);}
+  .back-to-top.above-cart{bottom:calc(var(--tabs-h) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 98px);}
+  @media (prefers-reduced-motion:reduce){.back-to-top{transition:none;animation:none;}}
+
   .panel-backdrop{display:none;}
   .order-panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px;position:relative;}
   .order-panel h3{font-size:24px;margin:0 0 4px;}
@@ -101,9 +108,8 @@
   .cart-line .cl-total{font-size:19px;font-weight:800;min-width:74px;text-align:right;flex:none;}
   .field-label{font-size:17px;font-weight:800;margin:18px 0 9px;}
   .field-label span{color:var(--muted);font-weight:600;}
-  .mini-chips{display:flex;gap:8px;flex-wrap:wrap;}
-  .mini-chips button{min-height:46px;padding:0 16px;border-radius:999px;background:var(--bg);border:2px solid var(--line);font-size:17px;font-weight:800;}
-  .mini-chips button.sel{background:var(--green);border-color:var(--green);color:#fff;}
+  .table-select{width:100%;min-height:58px;border-radius:16px;border:2px solid var(--line);background-color:var(--bg);color:var(--ink);font-family:inherit;font-size:18px;font-weight:800;padding:0 48px 0 18px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231d2b33' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;cursor:pointer;}
+  .table-select:focus{outline:3px solid var(--green-soft);border-color:var(--green);}
   .sum-lines{margin-top:18px;border-top:2px solid var(--line);padding-top:12px;}
   .sum-line{display:flex;justify-content:space-between;font-size:19px;padding:5px 0;}
   .sum-line.grand-line{font-size:26px;font-weight:800;padding-top:10px;}
@@ -212,6 +218,10 @@
   .form-input{width:100%;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:20px;padding:0 18px;color:var(--ink);}
   .form-input:focus{outline:3px solid var(--green-soft);border-color:var(--green);}
   .pin-input{text-align:center;font-size:36px;font-weight:800;letter-spacing:10px;min-height:76px;}
+  .pin-input:disabled{background:#eef2f0;color:var(--muted);}
+  .pin-status{font-size:16px;font-weight:700;color:var(--muted);text-align:center;margin:12px 0 0;line-height:1.45;}
+  .pin-status.locked{background:#fdf0ef;border:2px solid #f3c2bf;color:#9c1c15;border-radius:16px;padding:14px 16px;font-size:18px;}
+  .pin-status .pin-countdown{font-size:30px;font-weight:900;letter-spacing:.02em;display:block;margin-top:2px;font-variant-numeric:tabular-nums;}
   .danger-btn{color:var(--red);border-color:#f3c2bf;}
   .printer-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin:16px 0;text-align:left;}
   .printer-card h3{font-size:20px;margin:0 0 4px;}
@@ -232,7 +242,7 @@
   .two-btns .ghost-btn{min-height:64px;font-size:19px;}
   @media print{
     body{background:#fff;}
-    .tabs,.cart-bar,.receipt-actions,.check,.done-title,.back{display:none !important;}
+    .tabs,.cart-bar,.back-to-top,.receipt-actions,.check,.done-title,.back{display:none !important;}
     .wrap{padding:0;min-height:auto;}
     .receipt{border:none;max-width:none;}
   }
@@ -285,8 +295,16 @@
           <p class="hint" id="order-hint">Tap items to add them here.</p>
           <div id="cart-lines"></div>
           <div id="order-options">
-            <p class="field-label">Table <span>(optional)</span></p>
-            <div class="mini-chips" id="table-chips"></div>
+            <label class="field-label" for="table-select" style="display:block">Table <span>(optional)</span></label>
+            <select class="table-select" id="table-select" aria-label="Table (optional)">
+              <option value="Counter">Counter</option>
+              <option value="Table 1">Table 1</option>
+              <option value="Table 2">Table 2</option>
+              <option value="Table 3">Table 3</option>
+              <option value="Table 4">Table 4</option>
+              <option value="Table 5">Table 5</option>
+              <option value="Table 6">Table 6</option>
+            </select>
             <div class="sum-lines">
               <div class="sum-line grand-line"><span>Total</span><span id="ord-total">GH₵0</span></div>
             </div>
@@ -420,7 +438,8 @@
       <p class="field-label" id="pin-label">Manager PIN</p>
       <p class="screen-sub" id="pin-help">Enter manager PIN</p>
       <input class="form-input pin-input" id="pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Manager PIN" />
-      <p class="pay-error" id="pin-error" style="margin-top:12px">Wrong PIN. Try again.</p>
+      <p class="pay-error" id="pin-error" style="margin-top:12px" aria-live="polite">Wrong PIN. Try again.</p>
+      <p class="pin-status" id="pin-status" aria-live="polite" style="display:none"></p>
       <button class="big-btn" id="btn-unlock" style="margin-top:14px">Unlock</button>
     </div>
     <div id="manage-main" style="display:none">
@@ -456,6 +475,10 @@
 <button class="cart-bar" id="cart-bar">
   <span id="cart-bar-label">View order</span>
   <span class="cb-total" id="cart-bar-total">GH₵0</span>
+</button>
+
+<button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
 </button>
 
 <nav class="tabs" id="tabs" aria-label="Main">
@@ -554,6 +577,15 @@
     if(!s.printer || typeof s.printer!=="object") s.printer = {autoPrint:false};
     s.printer.autoPrint = !!s.printer.autoPrint;
     if(typeof s.ownerPinHash !== "string" || !s.ownerPinHash) s.ownerPinHash = null;
+    if(typeof s.ownerPinSalt !== "string" || !s.ownerPinSalt) s.ownerPinSalt = null;
+    // Manager PIN lockout, kept on this device so a reload doesn't clear it.
+    var pl = (s.pinLock && typeof s.pinLock === "object") ? s.pinLock : {};
+    s.pinLock = {
+      fails: Math.max(0, Math.floor(+pl.fails) || 0),
+      lockouts: Math.max(0, Math.floor(+pl.lockouts) || 0),
+      lockedUntil: Math.max(0, +pl.lockedUntil || 0),
+      allowance: pl.allowance === 2 ? 2 : 3
+    };
     if(!Array.isArray(s.items) || !s.items.length) s.items = defaultItems();
     s.items = s.items.filter(function(i){ return i && i.id && i.name; }).map(function(i){
       var style = CAT_STYLE[i.cat] || CAT_STYLE.Other;
@@ -825,19 +857,15 @@
     $("order-options").style.display = t.lines.length ? "" : "none";
     $("ord-total").textContent = money(t.total);
     $("btn-charge").textContent = "Checkout " + money(t.total);
-    renderTableChips();
+    renderTableSelect();
     renderCartBar($("view-app").classList.contains("on") ? "app" : "");
   }
-  function renderTableChips(){
-    var box = $("table-chips"); box.innerHTML = "";
-    TABLES.forEach(function(table){
-      var b = document.createElement("button");
-      b.textContent = table;
-      b.className = state.table===table ? "sel" : "";
-      b.addEventListener("click", function(){ state.table = table; save(); renderTableChips(); });
-      box.appendChild(b);
-    });
+  function renderTableSelect(){
+    $("table-select").value = TABLES.indexOf(state.table) >= 0 ? state.table : "Counter";
   }
+  $("table-select").addEventListener("change", function(){
+    state.table = this.value; save();
+  });
   function renderCartBar(view){
     var t = cartTotals();
     var on = view==="app" && activeTab==="sell" && t.count>0;
@@ -846,7 +874,21 @@
       $("cart-bar-label").textContent = "View order · " + t.count + (t.count===1 ? " item" : " items");
       $("cart-bar-total").textContent = money(t.total);
     }
+    updateBackToTop();
   }
+  function updateBackToTop(){
+    var btn = $("back-to-top");
+    if(!btn) return;
+    btn.classList.toggle("on", window.scrollY > 450);
+    btn.classList.toggle("above-cart", $("cart-bar").classList.contains("on"));
+    btn.classList.toggle("above-tabs", !$("cart-bar").classList.contains("on") && $("tabs").classList.contains("on"));
+  }
+  window.addEventListener("scroll", updateBackToTop, {passive:true});
+  window.addEventListener("resize", updateBackToTop);
+  $("back-to-top").addEventListener("click", function(){
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top:0, behavior:reduce ? "auto" : "smooth"});
+  });
   function openPanel(){ $("order-panel").classList.add("open"); $("panel-backdrop").classList.add("on"); }
   function closePanel(){ $("order-panel").classList.remove("open"); $("panel-backdrop").classList.remove("on"); }
   $("cart-bar").addEventListener("click", openPanel);
@@ -1330,7 +1372,7 @@
       state.history.push({id:"shift-"+(state.endedAt||Date.now()),startedAt:state.startedAt,endedAt:state.endedAt,sales:state.sales});
     }
     state = {status:"open",startedAt:Date.now(),endedAt:null,sales:[],cart:{},table:"Counter",
-             history:state.history,items:state.items,printer:state.printer,ownerPinHash:state.ownerPinHash,archived:false,
+             history:state.history,items:state.items,printer:state.printer,ownerPinHash:state.ownerPinHash,ownerPinSalt:state.ownerPinSalt,pinLock:state.pinLock,archived:false,
              demoSeeded:state.demoSeeded,demoRemoved:state.demoRemoved};
     save();
     renderSellHeader(); renderGrid(); renderOrder();
@@ -1446,16 +1488,112 @@
     renderManage();
     show("manage");
   }
+  /* PIN lockout: 3 wrong tries lock Manage Prices for 5 minutes. After that,
+     every 2 more wrong tries locks it again for longer — 15 minutes, then
+     30, then 60, doubling from there. The count is saved on this device, so
+     reloading the page or starting a new shift does not clear a lock.
+     A correct PIN resets it. */
+  var pinLockTimer = null;
+  function pinLock(){
+    if(!state.pinLock || typeof state.pinLock !== "object")
+      state.pinLock = {fails:0,lockouts:0,lockedUntil:0,allowance:3};
+    return state.pinLock;
+  }
+  function pinLockedMs(){ return Math.max(0, pinLock().lockedUntil - Date.now()); }
+  function lockMinutesFor(lockoutNumber){
+    if(lockoutNumber <= 1) return 5;
+    if(lockoutNumber === 2) return 15;
+    return 30 * Math.pow(2, lockoutNumber - 3); // 30, 60, 120…
+  }
+  function attemptsLeft(){ return Math.max(0, pinLock().allowance - pinLock().fails); }
+  function fmtCountdown(ms){
+    var secs = Math.ceil(ms / 1000);
+    var mins = Math.floor(secs / 60), rest = secs % 60;
+    return mins + ":" + (rest < 10 ? "0" : "") + rest;
+  }
+  function renderPinLock(){
+    var status = $("pin-status"), input = $("pin-input"), btn = $("btn-unlock");
+    if(!state.ownerPinHash){
+      status.style.display = "none";
+      input.disabled = false; btn.disabled = false;
+      btn.textContent = "Set PIN & Unlock";
+      stopPinLockTimer();
+      return;
+    }
+    var leftMs = pinLockedMs();
+    if(leftMs > 0){
+      // Locked message must stay visible, including after leaving and
+      // returning to this screen or reloading during a lock.
+      status.style.display = "block";
+      status.className = "pin-status locked";
+      status.innerHTML = "Too many wrong PINs. Manage Prices is locked." +
+        '<span class="pin-countdown">Try again in ' + fmtCountdown(leftMs) + "</span>";
+      input.value = ""; input.disabled = true; btn.disabled = true;
+      btn.textContent = "Locked — " + fmtCountdown(leftMs);
+      startPinLockTimer();
+    } else {
+      if(pinLock().lockedUntil){ pinLock().lockedUntil = 0; save(); }
+      stopPinLockTimer();
+      status.className = "pin-status";
+      status.style.display = "none";
+      status.textContent = "";
+      input.disabled = false; btn.disabled = false;
+      btn.textContent = "Unlock";
+    }
+  }
+  function startPinLockTimer(){
+    if(pinLockTimer) return;
+    pinLockTimer = setInterval(function(){
+      if(pinLockedMs() > 0){
+        if($("view-manage").classList.contains("on") && !manageUnlocked) renderPinLock();
+      } else {
+        stopPinLockTimer();
+        pinLock().lockedUntil = 0; save();
+        if($("view-manage").classList.contains("on") && !manageUnlocked){
+          $("pin-error").style.display = "none";
+          renderPinLock();
+        }
+      }
+    }, 500);
+  }
+  function stopPinLockTimer(){
+    if(pinLockTimer){ clearInterval(pinLockTimer); pinLockTimer = null; }
+  }
+  function registerWrongPin(){
+    var lock = pinLock();
+    lock.fails += 1;
+    if(lock.fails >= lock.allowance){
+      lock.lockouts += 1;
+      var minutes = lockMinutesFor(lock.lockouts);
+      lock.lockedUntil = Date.now() + minutes * 60 * 1000;
+      lock.fails = 0;
+      lock.allowance = 2; // after the first lock, only 2 tries each round
+      save();
+      pinError("Wrong PIN. Locked for " + minutes + " minutes.");
+    } else {
+      save();
+      var left = attemptsLeft();
+      pinError("Wrong PIN. " + left + (left === 1 ? " attempt" : " attempts") + " left.");
+    }
+    renderPinLock();
+  }
+  function resetPinLock(){
+    state.pinLock = {fails:0,lockouts:0,lockedUntil:0,allowance:3};
+    stopPinLockTimer();
+    save();
+  }
   function renderManage(){
     $("manage-pin").style.display = manageUnlocked ? "none" : "";
     $("manage-main").style.display = manageUnlocked ? "" : "none";
-    if(manageUnlocked){ renderManageList(); renderPrinter(); renderDemoManage(); }
+    if(manageUnlocked){ stopPinLockTimer(); renderManageList(); renderPrinter(); renderDemoManage(); }
     else {
       $("pin-input").value = ""; $("pin-error").style.display = "none";
+      // Exact wording from the owner's screenshot, first time or returning.
+      // (First time, the button still reads "Set PIN & Unlock".)
       $("pin-label").textContent = "Manager PIN";
       $("pin-help").textContent = "Enter manager PIN";
       $("pin-help").style.display = "";
-      $("btn-unlock").textContent = "Unlock";
+      renderPinLock();
     }
   }
   function pinError(msg){
@@ -1463,11 +1601,44 @@
     el.textContent = msg; el.style.display = "block";
     $("pin-input").value = "";
   }
-  var MANAGER_PIN = "0000";
+  /* No manager PIN ships with the page. The owner sets one on first use;
+     only a salted SHA-256 hash of it is kept on this device. */
+  function hashPin(pin, salt){
+    var data = new TextEncoder().encode(salt + pin);
+    return crypto.subtle.digest("SHA-256", data).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
   function tryUnlock(){
-    if($("pin-input").value.trim() === MANAGER_PIN){
-      manageUnlocked = true; renderManage();
-    } else pinError("Wrong PIN. Try again.");
+    // While locked, even the correct PIN waits — and locked tries don't count.
+    if(state.ownerPinHash && pinLockedMs() > 0){ renderPinLock(); return; }
+    var pin = $("pin-input").value.trim();
+    if(!window.crypto || !crypto.subtle){ pinError("PIN unlock needs a secure (https) page."); return; }
+    if(!state.ownerPinHash){
+      if(!/^\d{4,}$/.test(pin)){ pinError("Choose a PIN of at least 4 digits."); return; }
+      var saltBytes = new Uint8Array(16);
+      crypto.getRandomValues(saltBytes);
+      var salt = Array.prototype.map.call(saltBytes, function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("") + ":";
+      hashPin(pin, salt).then(function(hash){
+        state.ownerPinSalt = salt;
+        state.ownerPinHash = hash;
+        resetPinLock();
+        manageUnlocked = true; renderManage();
+      }).catch(function(){ pinError("Could not set PIN. Try again."); });
+      return;
+    }
+    if(!pin){ pinError("Enter manager PIN."); renderPinLock(); return; }
+    hashPin(pin, state.ownerPinSalt || "happy-dayz-manager:").then(function(hash){
+      if(pinLockedMs() > 0){ renderPinLock(); return; }
+      if(hash === state.ownerPinHash){
+        resetPinLock();
+        manageUnlocked = true; renderManage();
+      } else registerWrongPin();
+    }).catch(function(){ pinError("Could not check PIN. Try again."); renderPinLock(); });
   }
   $("btn-unlock").addEventListener("click", tryUnlock);
   $("pin-input").addEventListener("keydown", function(e){ if(e.key==="Enter") tryUnlock(); });
